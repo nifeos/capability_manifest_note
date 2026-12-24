@@ -10,6 +10,7 @@ readme = "README.md"
 keywords = ["no-std", "elf", "manifest", "capability", "kani"]
 categories = ["no-std", "no-std::no-alloc", "parsing"]
 publish = false     # held until the maintainers decide the first release
+exclude = ["/tests/fuzz_seed.rs"]
 
 # no_std and no allocation. A program states what it needs as a `moho_abi::grant::Manifest` constant;
 # `carry!` has the compiler encode it into an ELF note in the program's own bytes, and a loader or a
