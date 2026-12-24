@@ -6,14 +6,16 @@ so a line naming that verb is granted nothing while the iterator lists its grant
 
 Expected to fail: the assertion that `grants_for` finds each decoded verb.
 
+Region: 1 src/lib.rs decode_verbs sha256:9253745c0833ae49a5e49534079a40fbe8c1814cb39b5f691aac4ea14410c665
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -1457,9 +1457,6 @@ pub fn decode_verbs(d: &[u8]) -> Result<Verbs<'_>, Error> {
+@@ -1457,9 +1457,6 @@
                  at + moho_abi::grant::MAXIMUM_VERB_BYTES + 2,
              ));
          }
--        if previous.is_some_and(|p| !before(p, &word[..len])) {
+-        if previous.is_some_and(|p| !is_before(p, &word[..len])) {
 -            return Err(Error::BadField(at));
 -        }
          previous = Some(&word[..len]);

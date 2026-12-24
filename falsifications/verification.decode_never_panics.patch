@@ -7,10 +7,13 @@ slices the fixed fields after; the patch removes both.
 
 Expected to fail: an index out of bounds in `decode`.
 
+Region: 1 src/lib.rs decode sha256:80acfad059c05af5e792d9e9a1b792e53a7b8af5e28f2e101800b542777d1da3
+Region: 2 src/lib.rs decode sha256:8eea2777bb1a236e9e821ff853fc51105bc97063d162cf92ccbe483347ffff61
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -471,7 +471,6 @@ pub fn decode(d: &[u8]) -> Result<Manifest, Error> {
+@@ -471,7 +471,6 @@
          return Err(Error::NoVersion);
      }
      match u32::from_le_bytes([d[0], d[1], d[2], d[3]]) {
@@ -18,7 +21,7 @@ diff --git a/src/lib.rs b/src/lib.rs
          BARE_VERSION => {}
          ZONED_VERSION => {
              check_zones(d)?;
-@@ -481,7 +480,6 @@ pub fn decode(d: &[u8]) -> Result<Manifest, Error> {
+@@ -481,7 +480,6 @@
          }
          _ => return Err(Error::UnknownVersion),
      }

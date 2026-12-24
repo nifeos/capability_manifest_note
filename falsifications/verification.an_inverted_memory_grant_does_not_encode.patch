@@ -6,10 +6,12 @@ note at run time, with nothing said at build time.
 
 Expected to fail: the harness expects a panic and none comes.
 
+Region: 1 src/lib.rs - sha256:9421bd935da9598ecc60fef0cfb87d482360f2361107544a4f819fbfd1a1c59e
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -335,10 +335,6 @@ pub const fn encode(m: &Manifest) -> [u8; DESCRIPTOR_BYTES] {
+@@ -335,10 +335,6 @@
          maximum_pages: maximum,
      } = m.memory_grant
      {

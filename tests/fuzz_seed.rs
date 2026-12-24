@@ -170,8 +170,7 @@ fn subtree_descriptor() -> Vec<u8> {
 }
 
 fn directory() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("fuzz/seeds/capability_manifest_note_decode")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fuzz/seeds/capability_manifest_note_decode")
 }
 
 #[test]
