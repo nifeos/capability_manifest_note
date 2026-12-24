@@ -6,10 +6,12 @@ so the reader would grant something other than what was asked.
 
 Expected to fail: the assertion that `decode` of the encoded manifest is the manifest again.
 
+Region: 1 src/lib.rs - sha256:49100cfd1dba2b0c654673aa11e4b0890408ef99dbdd41ca4d3ce16d2433eb89
+
 diff --git a/src/lib.rs b/src/lib.rs
 --- a/src/lib.rs
 +++ b/src/lib.rs
-@@ -376,7 +376,6 @@ pub const fn encode(m: &Manifest) -> [u8; DESCRIPTOR_BYTES] {
+@@ -376,7 +376,6 @@
      } = m.input
      {
          out[INPUT] = 1;

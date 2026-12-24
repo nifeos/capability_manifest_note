@@ -1,0 +1,27 @@
+[package]
+name = "fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+capability_manifest_note = { path = ".." }
+# The same revisions as ../Cargo.toml: move both together. No check compiles this crate, so run
+# cargo check --manifest-path fuzz/Cargo.toml after a bump.
+moho_abi = { version = "0.1.0-pre.2", git = "https://github.com/nifeos/moho_abi", rev = "45c95bc7cbb8afb28e9792c7b3fe5f0edf5f03e3" }
+domain_name_resolution_contract = { version = "0.1.0", git = "https://github.com/nifeos/domain_name_resolution_contract", rev = "89b924350207cd118d0ba4aca8d9147a1a54b84f" }
+
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "capability_manifest_note_decode"
+path = "fuzz_targets/capability_manifest_note_decode.rs"
+test = false
+doc = false
+bench = false
