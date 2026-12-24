@@ -97,14 +97,14 @@ use moho_abi::grant::{
 /// The note's owner string, without its terminating null (NUL) byte: the name of the operating
 /// system that defines these notes, in lowercase, as `FreeBSD` and `GNU` name the owners of theirs.
 ///
-/// Name: ratified 2026-09-26 (relayed to the lane of milestone 597 (a program carries its manifest in an ELF note) by the maintainer).
+/// Name: ratified 2026-09-26 (relayed by the maintainer).
 pub const OWNER: &[u8] = b"nife"; // wire literal
 
 /// The note type that carries a manifest: `1`, "manifest".
 ///
 /// Types are per owner, so `1` collides with no other owner's notes.
 ///
-/// Name: ratified 2026-09-26 (relayed to the lane of milestone 597 (a program carries its manifest in an ELF note) by the maintainer).
+/// Name: ratified 2026-09-26 (relayed by the maintainer).
 pub const MANIFEST: u32 = 1;
 
 /// The first descriptor version: a version word, then little-endian fields in a fixed order, with
@@ -134,7 +134,7 @@ pub const INTERFACE_ID: u64 = 7;
 
 /// How long a version 1 descriptor is, exactly; the module documentation has the layout.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const DESCRIPTOR_BYTES: usize = 56;
 
 /// The descriptor version that carries resolver zones after version 1's fields (the module's
@@ -162,7 +162,7 @@ pub const MAXIMUM_ZONES: usize = domain_name_resolution_contract::MAXIMUM_GRANTS
 /// The longest zone, in bytes of dotted text: 253, a host name's limit and the resolver's
 /// `domain_name_resolution_contract::MAXIMUM_NAME_TEXT_BYTES`.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const MAXIMUM_ZONE_BYTES: usize = domain_name_resolution_contract::MAXIMUM_NAME_TEXT_BYTES;
 
 /// `OWNER` with its NUL, padded to the note's 4-byte alignment.
@@ -174,7 +174,7 @@ const HEADER_BYTES: usize = 12;
 /// How long a whole manifest note is: header, owner, descriptor. Every field is already a multiple
 /// of four, so there is no trailing pad.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const NOTE_BYTES: usize = HEADER_BYTES + NAME_FIELD_BYTES + DESCRIPTOR_BYTES;
 
 /// Why a descriptor was refused. Provisional names.
@@ -642,7 +642,7 @@ impl Note {
 /// **A version 2 descriptor's length** for these zones: version 1's 56 bytes, the count, and each
 /// zone's length byte and text.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units), and `descriptor`
+/// Name: provisional. A length carries its unit, and `descriptor`
 /// says which length, beside the whole note's.
 pub const fn zoned_descriptor_size_bytes(zones: &[&str]) -> usize {
     let mut len = DESCRIPTOR_BYTES + 1;
@@ -869,7 +869,7 @@ impl<'a> Zones<'a> {
     /// How many zones the manifest asks for. A walk of the length-prefixed records, so linear in
     /// the count; [`decode`] bounds the count at 255.
     ///
-    /// Name: provisional. std's spelling and meaning (`design/naming.md`), beside `is_empty`.
+    /// Name: provisional. std's spelling and meaning, beside `is_empty`.
     pub fn len(&self) -> usize {
         self.iter().count()
     }
@@ -931,7 +931,7 @@ pub struct ZonedNote<const N: usize>(pub [u8; N]);
 /// How long a whole version 2 note is for these zones: header, owner, the descriptor, and the
 /// zero bytes that round it up to four.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const fn zoned_note_size_bytes(zones: &[&str]) -> usize {
     (HEADER_BYTES + NAME_FIELD_BYTES + zoned_descriptor_size_bytes(zones)).next_multiple_of(4)
 }
@@ -963,7 +963,7 @@ pub struct ServicedNote<const N: usize>(pub [u8; N]);
 /// How long a version 3 descriptor is for these zones: the zone block of version 2's layout,
 /// which may be empty here, and the service byte.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units), and `descriptor`
+/// Name: provisional. A length carries its unit, and `descriptor`
 /// says which length, beside the whole note's.
 pub const fn serviced_descriptor_size_bytes(zones: &[&str]) -> usize {
     let mut len = DESCRIPTOR_BYTES + 1 + 1;
@@ -978,7 +978,7 @@ pub const fn serviced_descriptor_size_bytes(zones: &[&str]) -> usize {
 /// How long a whole version 3 note is for these zones: header, owner, the descriptor, and the
 /// zero bytes that round it up to four.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const fn serviced_note_size_bytes(zones: &[&str]) -> usize {
     (HEADER_BYTES + NAME_FIELD_BYTES + serviced_descriptor_size_bytes(zones)).next_multiple_of(4)
 }
@@ -1106,7 +1106,7 @@ pub const SUBTREE_GRANTS_VERSION: u32 = 1;
 
 /// How long a version 1 [`SUBTREE_GRANTS`] descriptor is: a version word, then a scope word.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const SUBTREE_GRANTS_BYTES: usize = 8;
 
 /// **Which scope crate a server enforces grants through.** One value today, so the word is room for
@@ -1153,7 +1153,7 @@ pub fn decode_subtree_grants(d: &[u8]) -> Result<Scope, Error> {
 
 /// How long a whole [`SUBTREE_GRANTS`] note is.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const SUBTREE_GRANTS_NOTE_BYTES: usize = HEADER_BYTES + NAME_FIELD_BYTES + SUBTREE_GRANTS_BYTES;
 
 /// **A whole [`SUBTREE_GRANTS`] note**, what [`carry_subtree_grants!`] places. Provisional name.
@@ -1215,14 +1215,14 @@ pub const MAXIMUM_VERBS: usize = 256;
 /// One verb's record: the word in `moho_abi::grant::MAXIMUM_VERB_BYTES` bytes, zero-padded; then the grants'
 /// bits, little-endian; then two zero bytes.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units).
+/// Name: provisional. A length carries its unit.
 pub const VERB_RECORD_BYTES: usize = moho_abi::grant::MAXIMUM_VERB_BYTES + 4;
 
 /// A [`VERBS`] descriptor's length for `count` verbs: the version word, the count word, and
 /// exactly `count` records. Variable in length; one table still has one encoding, because the
 /// records are sorted and each verb appears once.
 ///
-/// Name: provisional. A length carries its unit (`design/naming.md`, units), and `descriptor`
+/// Name: provisional. A length carries its unit, and `descriptor`
 /// says which length, beside the whole note's.
 pub const fn verbs_descriptor_size_bytes(count: usize) -> usize {
     8 + count * VERB_RECORD_BYTES
