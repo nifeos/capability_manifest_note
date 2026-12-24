@@ -22,7 +22,7 @@ ship a note its own readers will refuse.
 A manifest note is an ordinary ELF note. Its header is the three 4-byte words `namesz`, `descsz` and
 `type`, then the owner string `OWNER` and its terminating null (NUL) byte, padded to 8 bytes, then
 the descriptor. The owner string is the name of the operating system that defines these notes, as
-`FreeBSD`, `GNU` and `FDO` are the owners of theirs. Note types are numbered per owner, so the three
+`FreeBSD`, `GNU` and `FDO` are the owners of theirs. Each owner numbers its note types, so the three
 types below collide with no one else's. The `moho_abi::interfaces_note` module's note, which lists the binary
 interfaces a program links, has the same owner and header, and this crate's tests hold the two to
 the same bytes.
@@ -44,10 +44,11 @@ byte or one 8-byte word per field of `moho_abi::grant::Manifest`, at fixed offse
 crate documentation (`cargo doc --open`) gives every offset and value.
 
 Version 2 (`ZONED_VERSION`) is version 1's 56 bytes with `2` in the version word, then the
-resolver zones the program asks for: a count from 1 to `MAXIMUM_ZONES` (8), then each zone as a
-length byte and that many bytes of dotted lowercase ASCII, at most `MAXIMUM_ZONE_BYTES` (253). A
-length of 0 is the root zone. The zones are sorted and each appears once, so one request has one
-spelling, and a manifest that asks for no zone is version 1, never a version 2 with a count of 0.
+resolver zones the program asks for. A count from 1 to `MAXIMUM_ZONES` (8) comes first, then each
+zone as a length byte and that many bytes of dotted lowercase ASCII, at most `MAXIMUM_ZONE_BYTES`
+(253). A length of 0 is the root zone. The zones are sorted and each appears once, so one
+request has one spelling, and a manifest that asks for no zone is version 1, never a version 2
+with a count of 0.
 
 Version 3 (`SERVICED_VERSION`) is version 2's layout with the count allowed to be 0 and one more
 byte after the zones: `1` when the program asks to run as a service, else `0`. It exists beside
@@ -56,16 +57,16 @@ manifest that asks for zones and no service is still version 2, and its digest d
 The service ask is the one thing only version 3 can say.
 
 Some authorities have no byte at all. A grant that only the owner of the machine may hand out
-(rebooting it, installing software, the package catalog) cannot be asked for in a note, so `encode`
+(rebooting it, installing software, the package catalog) cannot appear in a note, so `encode`
 fails the build on a manifest that asks for one. A program that wants one gets it from the owner
 directly, and a note can never be the way it got it.
 
 ### The verb table
 
 A `VERBS` descriptor is a version word, a count word and `count` records of `VERB_RECORD_BYTES`
-bytes each. A record holds the verb, zero-padded, then the bits of the grants that verb is given,
-then two zero bytes. The records are sorted by the verb's bytes and each verb appears once, which is
-what makes one table one encoding and what lets `Verbs::grants_for` search it. A table holds at
+bytes each. A record holds the verb, zero-padded, then the bits of the grants the table gives that
+verb, then two zero bytes. The records are sorted by the verb's bytes and each verb appears
+once, which makes one table one encoding and lets `Verbs::grants_for` search it. A table holds at
 most `MAXIMUM_VERBS` (256) verbs: room for a program the size of git, which has 175 subcommands in
 2.56.0, and a bound on how much a malformed count can make a reader walk.
 
@@ -164,9 +165,9 @@ Kani, a model checker for Rust, proves these over every input in its bound:
 - `decode_subtree_grants` never panics on any input up to one byte past its 8 bytes.
 
 Every harness carries a falsification patch in `falsifications/`, a small defect that turns the
-harness red. Unit tests and doctests cover the rest: each way to respell a zoned descriptor is
-refused, a cut descriptor of every version is `Error::WrongLength`, and the encoders fail the
-build on a zone the resolver would not spell and on an inverted memory grant.
+harness red. Unit tests and doctests cover the rest. `decode` refuses each way to respell a zoned
+descriptor and returns `Error::WrongLength` for a cut descriptor of every version. The encoders
+fail the build on a zone the resolver would not spell and on an inverted memory grant.
 
 ## Building and testing
 
@@ -183,7 +184,7 @@ The crate has no features, so a plain `cargo test` runs every unit test and doct
 ### Running the proofs
 
 Install Kani first: run `cargo install --locked
-kani-verifier --version 0.68.0`, then `cargo kani setup`. Setup downloads a model checker and the Rust toolchain Kani is pinned to, so it
+kani-verifier --version 0.68.0`, then `cargo kani setup`. Setup downloads a model checker and the Rust toolchain Kani pins, so it
 needs network access. Then run every harness:
 
 ```sh
@@ -223,8 +224,8 @@ defect and the check it expects to fail.
   object that holds the note.
 - Changing a manifest means relinking the program, and the program's digest changes with it. That
   is the cost of keeping the request inside the hashed bytes.
-- Kani's bound stops short of the longest zoned descriptor. The zone walk past one zone is covered
-  by unit tests and fuzzing, not by a proof.
+- Kani's bound stops short of the longest zoned descriptor. Unit tests and fuzzing cover the zone
+  walk past one zone, not a proof.
 
 ## Minimum Rust version
 
