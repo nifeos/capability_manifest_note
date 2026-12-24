@@ -13,7 +13,7 @@ diff --git a/src/lib.rs b/src/lib.rs
                  at + moho_abi::grant::MAXIMUM_VERB_BYTES + 2,
              ));
          }
--        if previous.is_some_and(|p| !before(p, &word[..len])) {
+-        if previous.is_some_and(|p| !is_before(p, &word[..len])) {
 -            return Err(Error::BadField(at));
 -        }
          previous = Some(&word[..len]);

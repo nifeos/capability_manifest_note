@@ -16,5 +16,5 @@ diff --git a/src/lib.rs b/src/lib.rs
 -        let zone = d.get(at + 1..at + 1 + len).ok_or(Error::WrongLength)?;
 +        let zone = &d[at + 1..at + 1 + len];
          if !domain_name_resolution_contract::is_canonical_zone(zone)
-             || previous.is_some_and(|p| !before(p, zone))
+             || previous.is_some_and(|p| !is_before(p, zone))
          {

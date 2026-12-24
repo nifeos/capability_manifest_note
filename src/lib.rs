@@ -718,7 +718,7 @@ const fn write_zones(out: &mut [u8], zones: &[&str]) -> usize {
         );
         if z > 0 {
             assert!(
-                before(zones[z - 1].as_bytes(), zone),
+                is_before(zones[z - 1].as_bytes(), zone),
                 "zones are sorted ascending, each once"
             );
         }
@@ -748,7 +748,7 @@ fn check_zones(d: &[u8]) -> Result<&[u8], Error> {
         let len = *d.get(at).ok_or(Error::WrongLength)? as usize;
         let zone = d.get(at + 1..at + 1 + len).ok_or(Error::WrongLength)?;
         if !domain_name_resolution_contract::is_canonical_zone(zone)
-            || previous.is_some_and(|p| !before(p, zone))
+            || previous.is_some_and(|p| !is_before(p, zone))
         {
             return Err(Error::BadField(at));
         }
@@ -779,7 +779,7 @@ fn check_serviced(d: &[u8]) -> Result<&[u8], Error> {
         let len = *d.get(at).ok_or(Error::WrongLength)? as usize;
         let zone = d.get(at + 1..at + 1 + len).ok_or(Error::WrongLength)?;
         if !domain_name_resolution_contract::is_canonical_zone(zone)
-            || previous.is_some_and(|p| !before(p, zone))
+            || previous.is_some_and(|p| !is_before(p, zone))
         {
             return Err(Error::BadField(at));
         }
@@ -1272,7 +1272,7 @@ pub const fn encode_verbs<const LEN: usize>(verbs: &[moho_abi::grant::VerbGrant]
         );
         if i > 0 {
             assert!(
-                before(verbs[i - 1].verb.as_bytes(), word),
+                is_before(verbs[i - 1].verb.as_bytes(), word),
                 "a verb table is sorted ascending by its words, each word once"
             );
         }
@@ -1292,7 +1292,7 @@ pub const fn encode_verbs<const LEN: usize>(verbs: &[moho_abi::grant::VerbGrant]
 }
 
 /// Whether `a` sorts strictly before `b`, bytewise, a shorter prefix first.
-const fn before(a: &[u8], b: &[u8]) -> bool {
+const fn is_before(a: &[u8], b: &[u8]) -> bool {
     let mut i = 0;
     while i < a.len() && i < b.len() {
         if a[i] != b[i] {
@@ -1338,7 +1338,7 @@ impl<'a> Verbs<'a> {
         // halving of one record is none.
         for _ in 0..size.ilog2() + 1 {
             let half = size / 2;
-            if !before(verb, self.record(base + half).0) {
+            if !is_before(verb, self.record(base + half).0) {
                 base += half;
             }
             size -= half;
@@ -1346,7 +1346,7 @@ impl<'a> Verbs<'a> {
         // The record left is the last one at or before `verb`, or the first one when `verb` sorts
         // before them all; it is `verb` when neither sorts before the other.
         let (word, grants) = self.record(base);
-        (!before(word, verb) && !before(verb, word)).then_some(grants)
+        (!is_before(word, verb) && !is_before(verb, word)).then_some(grants)
     }
 
     /// The verbs, in their sorted order, with their grants. The items borrow the descriptor, not
@@ -1457,7 +1457,7 @@ pub fn decode_verbs(d: &[u8]) -> Result<Verbs<'_>, Error> {
                 at + moho_abi::grant::MAXIMUM_VERB_BYTES + 2,
             ));
         }
-        if previous.is_some_and(|p| !before(p, &word[..len])) {
+        if previous.is_some_and(|p| !is_before(p, &word[..len])) {
             return Err(Error::BadField(at));
         }
         previous = Some(&word[..len]);
@@ -1713,10 +1713,10 @@ mod verb_tests {
     /// **A prefix sorts first**: `ab` before `abc`, never after, and neither before itself.
     #[test]
     fn a_shorter_prefix_sorts_first() {
-        assert!(before(b"ab", b"abc"));
-        assert!(!before(b"abc", b"ab"));
-        assert!(!before(b"ab", b"ab"));
-        assert!(before(b"ab", b"b"));
+        assert!(is_before(b"ab", b"abc"));
+        assert!(!is_before(b"abc", b"ab"));
+        assert!(!is_before(b"ab", b"ab"));
+        assert!(is_before(b"ab", b"b"));
     }
 
     /// **`encode_verbs` refuses an unsorted table**, which in a constant is a compile error.
