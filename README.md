@@ -5,6 +5,10 @@
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](https://github.com/nifeos/capability_manifest_note#license)
 [![minimum Rust version](https://img.shields.io/badge/rust-1.88%2B-blue.svg)](https://github.com/nifeos/capability_manifest_note/blob/main/Cargo.toml)
 
+**Retired.** This crate's code lives in `nifeos/moho_abi` as the module
+[`moho_abi::capability_manifest_note`](https://github.com/nifeos/moho_abi/blob/main/src/capability_manifest_note.rs).
+Depend on that module; this repository is kept for its history and takes no more changes.
+
 The ELF (Executable and Linkable Format) note a program carries to ask for authority, the
 compile-time encoder that writes it and the strict decoder that reads it. `no_std`, no allocation,
 no `unsafe` code of its own.
