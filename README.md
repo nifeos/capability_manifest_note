@@ -229,8 +229,8 @@ defect and the check it expects to fail.
   object that holds the note.
 - Changing a manifest means relinking the program, and the program's digest changes with it. That
   is the cost of keeping the request inside the hashed bytes.
-- Kani's bound stops short of the longest zoned descriptor. Unit tests and fuzzing cover the zone
-  walk past one zone, not a proof.
+- Kani's bound stops short of the longest zoned descriptor. Unit tests and fuzzing, not a proof,
+  cover the zone walk past one zone.
 
 ## Minimum Rust version
 
