@@ -8,3 +8,7 @@
 # refused too, so this list can only shrink by a diff that says why. The old `<file>:<line> #
 # <reason>` form is still read, with a warning, until helpers/mutants_exempts_convert.py in the
 # template rewrites it.
+src/lib.rs: replace Scope::word -> u32 with 1 # Scope has one variant, SubtreeScope, whose scope word is 1
+src/lib.rs: replace < with <= in is_before # reached only when the bytes differ, so <= agrees with <
+src/lib.rs: replace += with *= in put8 # i starts at zero, so i *= 1 leaves it zero and the loop never ends
+src/lib.rs: replace += with *= in encode (2 mutants) # i starts at zero in both option loops, so i *= 1 leaves it zero and each loop never ends
